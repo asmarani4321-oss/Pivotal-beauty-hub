@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pivotal Beauty Hub - Pay with Pi</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
+body{background:#fff5f7;color:#222}
+header{background:linear-gradient(135deg,#ec4899,#6d28d9);color:#fff;padding:36px 18px;text-align:center}
+header h1{font-size:30px} header p{margin-top:8px;opacity:.95}
+.badge{display:inline-block;background:#fff;color:#be185d;padding:6px 14px;border-radius:20px;font-weight:bold;margin-top:12px}
+.wrap{max-width:820px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 20px rgba(0,0,0,.07)}
+h2{color:#be185d;margin-bottom:12px}
+h3{margin:14px 0 6px;color:#6d28d9}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eee}
+.row:last-child{border:none}
+.price{font-weight:bold;color:#6d28d9;white-space:nowrap}
+.small{font-size:13px;color:#666}
+.btn{background:#ec4899;color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:bold;cursor:pointer}
+.btn-pi{width:100%;padding:15px;background:#6d28d9;color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px;cursor:pointer}
+input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
+#chat{height:260px;overflow:auto;background:#fdf2f8;border-radius:12px;padding:12px;margin-bottom:8px}
+.msg{padding:8px 10px;border-radius:12px;margin:6px 0;max-width:90%}
+.me{background:#e9d5ff;margin-right:auto;text-align:left}
+.ai{background:#fff;border:1px solid #fbcfe8}
+.hours{background:#fef3c7;padding:12px;border-radius:12px;margin-top:10px}
+footer{text-align:center;padding:18px;color:#888}
+</style>
+</head>
+<body>
+<header>
+<h1>💅 Pivotal Beauty Hub</h1>
+<p>احجزي وادفعي بالـ Pi - Book & Pay with Pi</p>
+<div class="badge">π Pi Payments Accepted</div>
+<div class="hours" style="color:#222;margin-top:14px">🕐 Open: Tue - Sun | Closed: Monday الاثنين مغلق</div>
+</header>
+<div class="wrap">
+
+<div class="card">
+<h2>💇‍♀️ Hair - شعر</h2>
+<div class="row"><span>1. Haircuts - قص</span><span><span class="price">0.000095 π</span> <button class="btn" onclick="payPi('Haircuts',0.000095)">Book & Pay</button></span></div>
+<div class="row"><span>2. Blow Dry - سيشوار</span><span><span class="price">0.000048 π</span> <button class="btn" onclick="payPi('Blow Dry',0.000048)">Book & Pay</button></span></div>
+<div class="row"><span>3. Wavy Hair Style - ويفي</span><span><span class="price">0.000080 π</span> <button class="btn" onclick="payPi('Wavy Hair Style',0.00008)">Book & Pay</button></span></div>
+<div class="row"><span>4. Half Up Do - نصف رفعة</span><span><span class="price">0.000127 π</span> <button class="btn" onclick="payPi('Half Up Do',0.000127)">Book & Pay</button></span></div>
+<div class="row"><span>5. Up-Do Hairstyles - رفعة كاملة</span><span><span class="price">0.000191 π</span> <button class="btn" onclick="payPi('Up-Do Hairstyles',0.000191)">Book & Pay</button></span></div>
+<div class="row"><span>6. Bride Full Package - باكج العروس</span><span><span class="price">0.003183 π</span> <button class="btn" onclick="payPi('Bride Full Package',0.003183)">Book & Pay</button></span></div>
+
+<h3>🎨 Colour - صبغة</h3>
+<div class="row"><span>7. Roots Colour - صبغة جذور</span><span><span class="price">0.000127 π</span> <button class="btn" onclick="payPi('Roots Colour',0.000127)">Book & Pay</button></span></div>
+<div class="row"><span>8. Full Colour - صبغة كاملة</span><span><span class="price">0.000191 π</span> <button class="btn" onclick="payPi('Full Colour',0.000191)">Book & Pay</button></span></div>
+<div class="row"><span>9. Highlights Short Hair</span><span><span class="price">0.000277 π</span> <button class="btn" onclick="payPi('Highlights Short',0.000277)">Book & Pay</button></span></div>
+<div class="row"><span>10. Highlights Med Hair</span><span><span class="price">0.000318 π</span> <button class="btn" onclick="payPi('Highlights Med',0.000318)">Book & Pay</button></span></div>
+<div class="row"><span>11. Highlights Long Hair</span><span><span class="price">0.000477 π</span> <button class="btn" onclick="payPi('Highlights Long',0.000477)">Book & Pay</button></span></div>
+<div class="row"><span>12. Ombré Hair Colour - أومبري</span><span><span class="price">0.000637 π</span> <button class="btn" onclick="payPi('Ombre',0.000637)">Book & Pay</button></span></div>
+<div class="row"><span>13. Rinse Hair Colour - رينس</span><span><span class="price">0.000127 π</span> <button class="btn" onclick="payPi('Rinse',0.000127)">Book & Pay</button></span></div>
+<div class="row"><span>14. Colour Correction - تصحيح لون</span><span><span class="price">0.000191 π</span> <button class="btn" onclick="payPi('Colour Correction',0.000191)">Book & Pay</button></span></div>
+
+<h3>✨ Treatment - علاج</h3>
+<div class="row"><span>15. Keratin Short Hair - كيراتين قصير</span><span><span class="price">0.000255 π</span> <button class="btn" onclick="payPi('Keratin Short',0.000255)">Book & Pay</button></span></div>
+<div class="row"><span>16. Keratin Med Hair - كيراتين وسط</span><span><span class="price">0.000318 π</span> <button class="btn" onclick="payPi('Keratin Med',0.000318)">Book & Pay</button></span></div>
+<div class="row"><span>17. Keratin Long Hair - كيراتين طويل</span><span><span class="price">0.000477 π</span> <button class="btn" onclick="payPi('Keratin Long',0.000477)">Book & Pay</button></span></div>
+<div class="row"><span>18. Hair Treatment - علاج شعر</span><span><span class="price">0.000127 π</span> <button class="btn" onclick="payPi('Hair Treatment',0.000127)">Book & Pay</button></span></div>
+</div>
+
+<div class="card">
+<h2>📅 Book & Pay with Pi</h2>
+<input id="name" placeholder="اسمك / Your Name">
+<input id="phone" placeholder="رقمك / Phone">
+<select id="service">
+<option value="Haircuts|0.000095">Haircuts - 0.000095 π</option>
+<option value="Blow Dry|0.000048">Blow Dry - 0.000048 π</option>
+<option value="Wavy Hair Style|0.00008">Wavy - 0.000080 π</option>
+<option value="Half Up Do|0.000127">Half Up Do - 0.000127 π</option>
+<option value="Up-Do Hairstyles|0.000191">Up-Do - 0.000191 π</option>
+<option value="Bride Full Package|0.003183">Bride Full Package - 0.003183 π</option>
+<option value="Roots Colour|0.000127">Roots Colour - 0.000127 π</option>
+<option value="Full Colour|0.000191">Full Colour - 0.000191 π</option>
+<option value="Highlights Short|0.000277">Highlights Short - 0.000277 π</option>
+<option value="Highlights Med|0.000318">Highlights Med - 0.000318 π</option>
+<option value="Highlights Long|0.000477">Highlights Long - 0.000477 π</option>
+<option value="Ombre|0.000637">Ombre - 0.000637 π</option>
+<option value="Rinse|0.000127">Rinse - 0.000127 π</option>
+<option value="Colour Correction|0.000191">Colour Correction - 0.000191 π</option>
+<option value="Keratin Short|0.000255">Keratin Short - 0.000255 π</option>
+<option value="Keratin Med|0.000318">Keratin Med - 0.000318 π</option>
+<option value="Keratin Long|0.000477">Keratin Long - 0.000477 π</option>
+<option value="Hair Treatment|0.000127">Hair Treatment - 0.000127 π</option>
+</select>
+<input type="date" id="date">
+<button class="btn-pi" onclick="payFromForm()">Book & Pay with Pi π</button>
+<p class="small" style="margin-top:8px">الدفع يتم عبر Pi Wallet بالسعر المحدد بالظبط. Payment via Pi Wallet at exact price.</p>
+</div>
+
+<div class="card">
+<h2>🤖 Booker AI - مساعد الحجز</h2>
+<div id="chat"><div class="msg ai">أهلا! Hi! أنا Booker AI 💅<br>اسألني عن أي خدمة، سعر بالـ Pi، أو مواعيدنا. Ask me about any service, Pi price, or hours.<br>نحن مغلقون يوم الاثنين. Closed on Monday.</div></div>
+<input id="q" placeholder="اكتب هنا... / Type here... e.g. سعر الكيراتين؟ / Keratin price?">
+<button class="btn-pi" onclick="askAI()">اسأل Booker AI / Ask</button>
+</div>
+
+</div>
+<footer>Pivotal Beauty Hub ©️ 2026 - Closed Monday</footer>
+<script>
+const Pi = window.Pi;
+try{ Pi.init({version:"2.0", sandbox:false}); }catch(e){}
+const PRICES = {"haircut":0.000095,"blow":0.000048,"wavy":0.00008,"half":0.000127,"updo":0.000191,"bride":0.003183,"roots":0.000127,"full colour":0.000191,"highlights short":0.000277,"highlights med":0.000318,"highlights long":0.000477,"ombre":0.000637,"rinse":0.000127,"correction":0.000191,"keratin short":0.000255,"keratin med":0.000318,"keratin long":0.000477,"treatment":0.000127};
+function payPi(name, amount){
+  if(!window.Pi){ alert("افتح التطبيق من Pi Browser لتدفع بالـ Pi. Open in Pi Browser to pay."); return; }
+  Pi.authenticate(['payments'], function(){ 
+    Pi.createPayment({amount: amount, memo: "Pivotal Beauty Hub - "+name, metadata:{service:name}}, {
+      onReadyForServerApproval: function(id){ alert("تم إنشاء الدفع! Payment created: "+name+" - "+amount+" Pi"); },
+      onReadyForServerCompletion: function(id, tx){ alert("تم الدفع بنجاح! Payment success ❤️"); },
+      onCancel: function(id){ alert("تم إلغاء الدفع"); },
+      onError: function(e){ alert("خطأ في الدفع: "+e); }
+    });
+  }, function(e){ alert("يجب تسجيل الدخول بـ Pi أولا"); });
+}
+function payFromForm(){
+  const v = document.getElementById('service').value.split('|');
+  payPi(v[0], parseFloat(v[1]));
+}
+function askAI(){
+  const input = document.getElementById('q');
+  const q = input.value.trim().toLowerCase();
+  if(!q) return;
+  const chat = document.getElementById('chat');
+  chat.innerHTML += `<div class="msg me">${input.value}</div>`;
+  let ans = "";
+  const isAr = /[\u0600-\u06FF]/.test(input.value);
+  if(q.includes("monday") || q.includes("الاثنين") || q.includes("closed") || q.includes("مغلق") || q.includes("hours") || q.includes("مواعيد") || q.includes("open") || q.includes("فاتح")){
+    ans = isAr ? "مواعيدنا: من الثلاثاء للأحد، مغلق يوم الاثنين. احجزي أي يوم تاني وأنا أساعدك 💅" : "Hours: Tue - Sun Open. Closed on Monday. You can book any other day!";
+  } else if(q.includes("bride") || q.includes("عروس")){
+    ans = isAr ? "باكج العروس الكامل: 0.003183 π - شامل كل شي. تحبي تحجزي؟" : "Bride Full Package: 0.003183 Pi - Full package. Want to book?";
+  } else if(q.includes("keratin") || q.includes("كيراتين")){
+    ans = isAr ? "الكيراتين: قصير 0.000255 π، وسط 0.000318 π، طويل 0.000477 π. شعرك طويل ولا قصير؟" : "Keratin: Short 0.000255 Pi, Med 0.000318 Pi, Long 0.000477 Pi. Is your hair short, med or long?";
+  } else if(q.includes("highlight") || q.includes("هايلايت")){
+    ans = isAr ? "هايلايت: قصير 0.000277 π، وسط 0.000318 π، طويل 0.000477 π" : "Highlights: Short 0.000277 Pi, Med 0.000318 Pi, Long 0.000477 Pi";
+  } else if(q.includes("colour") || q.includes("color") || q.includes("صبغة") || q.includes("لون")){
+    ans = isAr ? "الصبغة: جذور 0.000127 π، كاملة 0.000191 π، أومبري 0.000637 π، رينس 0.000127 π، تصحيح 0.000191 π" : "Colour: Roots 0.000127 Pi, Full 0.000191 Pi, Ombre 0.000637 Pi, Rinse 0.000127 Pi, Correction 0.000191 Pi";
+  } else if(q.includes("haircut") || q.includes("قص") || q.includes("قصه")){
+    ans = isAr ? "قص الشعر: 0.000095 π - تحبي تحجزي؟" : "Haircut: 0.000095 Pi - Want to book?";
+  } else if(q.includes("blow") || q.includes("سيشوار")){
+    ans = isAr ? "سيشوار Blow Dry: 0.000048 π" : "Blow Dry: 0.000048 Pi";
+  } else if(q.includes("wavy") || q.includes("ويفي")){
+    ans = isAr ? "ويفي Wavy: 0.000080 π" : "Wavy: 0.000080 Pi";
+  } else if(q.includes("price") || q.includes("سعر") || q.includes("اسعار") || q.includes("كم") || q.includes("list") || q.includes("قائمة")){
+    ans = isAr ? "قائمة الأسعار بالـ Pi: قص 0.000095، سيشوار 0.000048، ويفي 0.000080، نصف رفعة 0.000127، رفعة 0.000191، عروس 0.003183، جذور 0.000127، صبغة كاملة 0.000191، هايلايت قصير 0.000277 / وسط 0.000318 / طويل 0.000477، أومبري 0.000637، رينس 0.000127، تصحيح 0.000191، كيراتين قصير 0.000255 / وسط 0.000318 / طويل 0.000477، علاج 0.000127. مغلق الاثنين." : "Full Pi Price List: Haircut 0.000095, BlowDry 0.000048, Wavy 0.00008, HalfUp 0.000127, UpDo 0.000191, Bride 0.003183, Roots 0.000127, FullColour 0.000191, HighS 0.000277, HighM 0.000318, HighL 0.000477, Ombre 0.000637, Rinse 0.000127, Correction 0.000191, KerS 0.000255, KerM 0.000318, KerL 0.000477, Treatment 0.000127. Closed Monday.";
+  } else {
+    ans = isAr ? "أقدر أساعدك! عندنا قص، سيشوار، ويفي، صبغة، هايلايت، أومبري، كيراتين، علاج، وباكج عروس. اسأليني عن سعر أي خدمة، أو قولي احجزي 💅 مغلق الاثنين." : "I can help! We have Haircut, Blow Dry, Wavy, Colour, Highlights, Ombre, Keratin, Treatment, Bride Package. Ask me for any Pi price or say Book! Closed Monday.";
+  }
+  chat.innerHTML += `<div class="msg ai">${ans}</div>`;
+  input.value=""; chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
