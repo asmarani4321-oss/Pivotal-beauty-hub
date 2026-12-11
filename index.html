@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pivotal Beauty Hub</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:Arial;background:#fff6f7;text-align:center;padding:20px}
+h1{color:#d63384}
+button{background:#d63384;color:#fff;border:0;padding:14px 20px;border-radius:10px;font-size:16px;width:100%;margin-top:10px}
+.card{background:#fff;border:1px solid #eee;padding:15px;border-radius:12px;margin:12px 0}
+select,input{width:100%;padding:12px;margin-top:8px;border:1px solid #ddd;border-radius:8px}
+#status{margin-top:14px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Pivotal Beauty Hub</h1>
+<p>Beauty Salon Booking App</p>
+
+<div class="card">
+<h3>تسجيل دخول Pi</h3>
+<button onclick="login()">تسجيل دخول بـ Pi</button>
+<div id="user"></div>
+</div>
+
+<div class="card">
+<h3>احجز</h3>
+<select id="service">
+<option value="0.1">قص شعر - 0.1 Pi</option>
+<option value="0.2">صبغة - 0.2 Pi</option>
+<option value="0.3">قص + صبغة - 0.3 Pi</option>
+</select>
+<input id="date" type="date">
+<button onclick="pay()">ادفع بـ Pi و أكد الحجز</button>
+<div id="status"></div>
+</div>
+
+<script>
+const Pi = window.Pi;
+Pi.init({ version: "2.0", sandbox: true });
+let currentUser = null;
+
+async function login(){
+  try{
+    const scopes = ['username','payments'];
+    const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+    currentUser = auth.user;
+    document.getElementById('user').innerHTML = "أهلا " + currentUser.username;
+  }catch(e){ alert("فشل الدخول: "+e.message); }
+}
+
+async function onIncompletePaymentFound(payment){
+  console.log("Incomplete", payment);
+  try{
+    await fetch('/api/complete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: payment.identifier, txid: payment.transaction ? payment.transaction.txid : '' }) });
+  }catch(e){}
+}
+
+async function pay(){
+  const service = document.getElementById('service').value;
+  const date = document.getElementById('date').value;
+  if(!date){ alert("اختار التاريخ"); return; }
+  if(!currentUser){ await login(); if(!currentUser) return; }
+  const amount = parseFloat(service);
+  document.getElementById('status').innerHTML = "جاري الدفع...";
+  try{
+    await Pi.createPayment({
+      amount: amount,
+      memo: "Pivotal - " + service + " - " + date,
+      metadata: { service: service, date: date, username: currentUser.username },
+      onReadyForServerApproval: async function(paymentId){
+        document.getElementById('status').innerHTML = "بانتظار الموافقة...";
+        const r = await fetch('/api/approve', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ paymentId }) });
+        if(!r.ok) throw new Error("Approve failed");
+      },
+      onReadyForServerCompletion: async function(paymentId, txid){
+        document.getElementById('status').innerHTML = "جاري التأكيد...";
+        const r = await fetch('/api/complete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ paymentId, txid }) });
+        if(!r.ok) throw new Error("Complete failed");
+        document.getElementById('status').innerHTML = "تم الدفع بنجاح ✅ أهلا " + currentUser.username;
+      },
+      onCancel: function(){ document.getElementById('status').innerHTML = "تم إلغاء الدفع"; },
+      onError: function(e){ document.getElementById('status').innerHTML = "خطأ: " + e.message; }
+    });
+  }catch(e){ document.getElementById('status').innerHTML = "خطأ: " + e.message; }
+}
+</script>
+</body>
+</html>
