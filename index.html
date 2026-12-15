@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pivotal Beauty Hub</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:Arial;background:#fff6f7;text-align:center;padding:20px}
+h1{color:#d63384}
+button{background:#d63384;color:#fff;border:0;padding:14px 20px;border-radius:10px;font-size:16px;width:100%;margin-top:10px}
+button:disabled{opacity:0.5}
+.card{background:#fff;border:1px solid #eee;padding:16px;border-radius:12px;margin:12px 0}
+select,input{width:100%;padding:12px;margin-top:8px;border-radius:8px;border:1px solid #ddd}
+#status{margin-top:14px;font-weight:bold}
+.optgroup{font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Pivotal Beauty Hub</h1>
+<p>Beauty Salon Booking App</p>
+
+<div class="card">
+<h3>تسجيل دخول Pi</h3>
+<button onclick="login()">تسجيل دخول Pi</button>
+<div id="user"></div>
+</div>
+
+<div class="card">
+<h3>احجز</h3>
+<select id="service">
+<optgroup label="قص و تسريح">
+<option value="0.000095">Haircuts - 0.000095 Pi</option>
+<option value="0.000048">Blow Dry - 0.000048 Pi</option>
+<option value="0.000080">Wavy Hair Style - 0.000080 Pi</option>
+<option value="0.000127">Half Up Do - 0.000127 Pi</option>
+<option value="0.000191">Up-Do Hairstyles - 0.000191 Pi</option>
+<option value="0.003183">Bride Full Package - 0.003183 Pi</option>
+</optgroup>
+<optgroup label="Colour">
+<option value="0.000127">Roots Colour - 0.000127 Pi</option>
+<option value="0.000191">Full Colour - 0.000191 Pi</option>
+<option value="0.000277">Highlights Short Hair - 0.000277 Pi</option>
+<option value="0.000318">Highlights Med Hair - 0.000318 Pi</option>
+<option value="0.000477">Highlights Long Hair - 0.000477 Pi</option>
+<option value="0.000637">Ombré Hair Colour - 0.000637 Pi</option>
+<option value="0.000127">Rinse Hair Colour - 0.000127 Pi</option>
+<option value="0.000191">Colour Correction - 0.000191 Pi</option>
+</optgroup>
+<optgroup label="Treatment">
+<option value="0.000255">Keratin Short Hair - 0.000255 Pi</option>
+<option value="0.000318">Keratin Med Hair - 0.000318 Pi</option>
+<option value="0.000477">Keratin Long Hair - 0.000477 Pi</option>
+<option value="0.000127">Hair Treatment - 0.000127 Pi</option>
+</optgroup>
+</select>
+<input id="date" type="date">
+<button id="payBtn" onclick="pay()">أكد الحجز وادفع Pi</button>
+<div id="status"></div>
+</div>
+
+<script>
+const Pi = window.Pi;
+Pi.init({ version: "2.0", sandbox: false });
+let currentUser = null;
+let isPaying = false;
+
+function setStatus(t){ document.getElementById('status').innerText = t; }
+
+async function onIncompletePaymentFound(payment){
+  console.log("Incomplete found", payment);
+  setStatus("في دفعة معلقة قديمة، عم كملها...");
+  try{
+    await fetch('/api/pi/complete', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ paymentId: payment.identifier, txid: payment.transaction ? payment.transaction.txid : null })
+    });
+    setStatus("تم إصلاح الدفعة المعلقة، فيك تدفع هلأ");
+  }catch(e){
+    console.log("Complete incomplete failed", e);
+    setStatus("الدفعة المعلقة ما انحلت، جرب مرة تانية");
+  }
+}
+
+async function login(){
+  try{
+    const scopes = ['username','payments'];
+    const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+    currentUser = auth.user;
+    document.getElementById('user').innerHTML = "أهلا " + currentUser.username;
+  }catch(e){ alert("فشل الدخول: " + e.message); }
+}
+
+async function pay(){
+  if(isPaying){ return; }
+  const select = document.getElementById('service');
+  const service = select.value;
+  const serviceName = select.options[select.selectedIndex].text;
+  const date = document.getElementById('date').value;
+  if(!date){ alert("اختر التاريخ"); return; }
+  if(currentUser){ } else { await login(); if(!currentUser) return; }
+
+  const amount = parseFloat(service);
+  const btn = document.getElementById('payBtn');
+  isPaying = true;
+  btn.disabled = true;
+  setStatus("جاري فتح المحفظة...");
+
+  try{
+    await Pi.createPayment({
+      amount: amount,
+      memo: "Pivotal - " + serviceName + " - " + date,
+      metadata: { service: serviceName, date: date }
+    }, {
+      onReadyForServerApproval: async function(paymentId){
+        setStatus("بانتظار موافقة السيرفر...");
+        const r = await fetch('/api/pi/approve', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ paymentId: paymentId })
+        });
+        if(!r.ok) throw new Error("Approve failed");
+      },
+      onReadyForServerCompletion: async function(paymentId, txid){
+        setStatus("بانتظار تأكيد الدفع...");
+        const r = await fetch('/api/pi/complete', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ paymentId: paymentId, txid: txid })
+        });
+        if(!r.ok) throw new Error("Complete failed");
+        setStatus("تم الدفع بنجاح! شكرا");
+      },
+      onCancel: function(paymentId){
+        setStatus("تم إلغاء الدفع");
+      },
+      onError: function(error){
+        setStatus("خطأ بالدفع: " + error);
+      },
+      onIncompletePaymentFound: onIncompletePaymentFound
+    });
+  }catch(e){
+    document.getElementById('status').innerText = "فشل: " + e.message;
+  } finally {
+    isPaying = false;
+    btn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
